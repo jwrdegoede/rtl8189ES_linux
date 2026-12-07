@@ -1668,10 +1668,17 @@ static int cfg80211_rtw_add_key(struct wiphy *wiphy,
 #endif
 	, u8 key_index
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+	, enum nl80211_key_type type
+#else
 	, bool pairwise
+#endif
 #endif
 	, const u8 *mac_addr, struct key_params *params)
 {
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+	bool pairwise = type == NL80211_KEYTYPE_PAIRWISE;
+#endif
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0))
 	struct net_device *ndev = wdev->netdev;
 #endif
@@ -1827,11 +1834,18 @@ static int cfg80211_rtw_get_key(struct wiphy *wiphy,
 #endif
 	, u8 keyid
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+	, enum nl80211_key_type type
+#else
 	, bool pairwise
+#endif
 #endif
 	, const u8 *mac_addr, void *cookie
 	, void (*callback)(void *cookie, struct key_params *))
 {
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+	bool pairwise = type == NL80211_KEYTYPE_PAIRWISE;
+#endif
 #define GET_KEY_PARAM_FMT_S " keyid=%d"
 #define GET_KEY_PARAM_ARG_S , keyid
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
@@ -2002,11 +2016,18 @@ static int cfg80211_rtw_del_key(struct wiphy *wiphy,
 	int link_id,
 #endif
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+				u8 key_index, enum nl80211_key_type type, const u8 *mac_addr)
+#else
 				u8 key_index, bool pairwise, const u8 *mac_addr)
+#endif
 #else	/* (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) */
 				u8 key_index, const u8 *mac_addr)
 #endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) */
 {
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+	bool pairwise = type == NL80211_KEYTYPE_PAIRWISE;
+#endif
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0))
 	struct net_device *ndev = wdev->netdev;
 #endif
